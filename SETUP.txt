@@ -1,0 +1,50 @@
+NRH Solutions | Public testimonials
+
+Keep your current submission form, submitReview function and private spreadsheet.
+The website requests JSON from the same deployment using ?action=getTestimonials.
+Until the following update is deployed, the page will show a retry message.
+
+1. Open the Apps Script project that serves your existing form. In Project Settings,
+   add these two Script Properties, then save them.
+   REVIEWS_SHEET_ID   The spreadsheet ID between /d/ and /edit in the Sheets URL
+   REVIEWS_TAB        The exact name of the tab receiving submissions
+
+2. Add a script file named VerifiedReviews and paste in VerifiedReviews.gs.
+   Check row 1 of the sheet. The defaults expect Name, Service, Rating, Review
+   and Status in any order. Other columns such as Email are ignored. For different
+   headings, edit the matching column(...) lines in the script. Use one unique
+   match per field. Only administrators should control Status. Use Verified
+   (case sensitive) to approve a row. Check public text for private information.
+   Ratings must be integers 1 through 5. Blank reviews and invalid ratings are
+   skipped. Last rows appear first, assuming the form appends new rows.
+
+3. In your EXISTING doGet function, ensure its signature is function doGet(e)
+   and insert these lines just inside the opening brace, before the form code.
+   If the argument has another name, use that name instead of e below.
+
+   if (e && e.parameter && e.parameter.action === 'getTestimonials') {
+     return verifiedReviews_();
+   }
+
+   Leave all the original form code below this branch. Do not add a second doGet.
+
+4. Save. Choose Deploy > Manage deployments > select the current web app >
+   Edit > New version > Deploy. Keep the same URL. The web app needs anonymous
+   access and should run as the account with permission to read the sheet.
+   Authorize if prompted. Keep the spreadsheet itself private.
+   https://developers.google.com/apps-script/concepts/deployments
+
+5. Test in a private browser window. The original URL should still show the form.
+   The following URL should return JSON with a testimonials array and no emails.
+   https://script.google.com/macros/s/AKfycbyVHTyZm8_X8Ms55LhXJ3Nsk131GdUs0VinH0BgXzIpZ4NhKNHgjpN3qYKD5Aa-iZsAiA/exec?action=getTestimonials
+
+   An empty array means no eligible rows. For success false, check Apps Script
+   Executions for errors, the two properties, sheet access and column names.
+   Form HTML means the new branch is missing or the deployment is out of date.
+
+6. Upload the HTML, CSS and JS files to your existing website root. Keep the
+   hosted media folder in place. It was absent from the provided ZIP.
+   Keep this guide and the .gs file off the public web server.
+   Visit testimonials.html and refresh after changing approvals. The site reads
+   the feed on each page load and displays six reviews per batch. Verify the
+   buttons open your original form. The existing homepage carousel is unchanged.
